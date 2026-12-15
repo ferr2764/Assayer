@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Environments and secrets
+.venv/
+.env
+.env.*
+!.env.example
+
+# Tool caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Local eval data for this repo (may contain sensitive content)
+/evals/
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+SPEC.md

@@ -1,0 +1,43 @@
+[project]
+name = "assayer"
+version = "0.1.0.dev0"
+description = "MCP server for running evals on prompts and functions, storing results, and comparing runs"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Võ Huy Hoàng" }]
+requires-python = ">=3.11"
+keywords = ["mcp", "eval", "llm", "prompt", "testing"]
+dependencies = [
+    "anthropic>=2.21.0",
+    "mcp>=2.3.0",
+    "pydantic>=2.14.4",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.15,<0.14"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers --strict-config"
+markers = ["e2e: calls a real target, needs an API key"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "pytest-mock>=3.17.0",
+    "ruff>=0.17.7",
+]

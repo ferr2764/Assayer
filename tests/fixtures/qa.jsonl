@@ -1,0 +1,5 @@
+{"id": "q001", "input": "Thủ đô của Việt Nam là gì?", "expected": "Hà Nội", "scorer": "contains", "tags": ["địa lý"]}
+{"id": "q002", "input": "Trả về JSON có khóa 'ten' là 'An' và 'tuoi' là 20", "expected": {"ten": "An", "tuoi": 20}, "scorer": "json_match", "tags": ["định dạng"]}
+{"id": "q003", "input": "2 + 2 bằng mấy? Chỉ trả về số.", "expected": "4", "tags": ["toán"], "meta": {"source": "manual"}}
+{"id": "q004", "input": "Sông nào dài nhất Việt Nam?", "expected": "Đồng Nai", "scorer": "contains", "tags": ["địa lý"]}
+{"id": "q005", "input": "Viết một câu chào.", "tags": ["tự do"]}

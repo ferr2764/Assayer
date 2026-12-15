@@ -1,0 +1,160 @@
+{
+  "schema_version": "1.0",
+  "run_id": "2026-12-16T02-40-00_qa_sample",
+  "parent_run_id": null,
+  "run_name": "qa_sample",
+  "created_at": "2026-12-16T02:40:00+07:00",
+  "dataset": {
+    "path": "tests/fixtures/qa.jsonl",
+    "sha256": "4f9a2ac64e417aff3de7555f2d0cbfa0d1d449b4ad535ee8d294ceb5363392d7",
+    "num_cases": 5
+  },
+  "target": {
+    "type": "func",
+    "ref": "app.chat.answer",
+    "model": null
+  },
+  "scorers": [
+    "exact_match"
+  ],
+  "summary": {
+    "num_cases": 5,
+    "num_scored": 3,
+    "num_errors": 1,
+    "mean_score": 0.8333,
+    "pass_threshold": 1.0,
+    "pass_rate": 0.6667,
+    "total_latency_ms": 45,
+    "total_tokens_in": null,
+    "total_tokens_out": null
+  },
+  "by_tag": {
+    "địa lý": {
+      "num_cases": 2,
+      "mean_score": 1.0
+    },
+    "định dạng": {
+      "num_cases": 1,
+      "mean_score": 0.5
+    },
+    "toán": {
+      "num_cases": 1,
+      "mean_score": 1.0
+    },
+    "tự do": {
+      "num_cases": 1,
+      "mean_score": null
+    }
+  },
+  "cases": [
+    {
+      "id": "q001",
+      "input": "Thủ đô của Việt Nam là gì?",
+      "expected": "Hà Nội",
+      "output": "Thủ đô của Việt Nam là Hà Nội.",
+      "scores": [
+        {
+          "scorer": "contains",
+          "score": 1.0,
+          "reason": "chứa 'Hà Nội'"
+        }
+      ],
+      "score": 1.0,
+      "tags": [
+        "địa lý"
+      ],
+      "latency_ms": 12,
+      "tokens_in": null,
+      "tokens_out": null,
+      "error": null,
+      "meta": {}
+    },
+    {
+      "id": "q002",
+      "input": "Trả về JSON có khóa 'ten' là 'An' và 'tuoi' là 20",
+      "expected": {
+        "ten": "An",
+        "tuoi": 20
+      },
+      "output": "{\"ten\": \"An\", \"tuoi\": 21}",
+      "scores": [
+        {
+          "scorer": "json_match",
+          "score": 0.5,
+          "reason": "khớp 1/2 khóa"
+        }
+      ],
+      "score": 0.5,
+      "tags": [
+        "định dạng"
+      ],
+      "latency_ms": 15,
+      "tokens_in": null,
+      "tokens_out": null,
+      "error": null,
+      "meta": {}
+    },
+    {
+      "id": "q003",
+      "input": "2 + 2 bằng mấy? Chỉ trả về số.",
+      "expected": "4",
+      "output": "4\n",
+      "scores": [
+        {
+          "scorer": "exact_match",
+          "score": 1.0,
+          "reason": "khớp"
+        }
+      ],
+      "score": 1.0,
+      "tags": [
+        "toán"
+      ],
+      "latency_ms": 8,
+      "tokens_in": null,
+      "tokens_out": null,
+      "error": null,
+      "meta": {
+        "source": "manual"
+      }
+    },
+    {
+      "id": "q004",
+      "input": "Sông nào dài nhất Việt Nam?",
+      "expected": "Đồng Nai",
+      "output": null,
+      "scores": [],
+      "score": null,
+      "tags": [
+        "địa lý"
+      ],
+      "latency_ms": 3,
+      "tokens_in": null,
+      "tokens_out": null,
+      "error": "ValueError: no answer",
+      "meta": {}
+    },
+    {
+      "id": "q005",
+      "input": "Viết một câu chào.",
+      "expected": null,
+      "output": "Xin chào!",
+      "scores": [
+        {
+          "scorer": "exact_match",
+          "score": null,
+          "reason": "không có 'expected'"
+        }
+      ],
+      "score": null,
+      "tags": [
+        "tự do"
+      ],
+      "latency_ms": 7,
+      "tokens_in": null,
+      "tokens_out": null,
+      "error": null,
+      "meta": {}
+    }
+  ]
+}

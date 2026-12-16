@@ -60,7 +60,7 @@ def test_warnings(sample: RunResult) -> None:
     for text, warning in zip(
         ["dataset", "1 and 0.5", "1 in run_a, 0 in run_b", "1 cases"], warnings, strict=True
     ):
-        assert text in warning
+        assert text in warning.en
 
 
 def test_nothing_in_common(sample: RunResult) -> None:

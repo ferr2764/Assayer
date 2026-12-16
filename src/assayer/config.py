@@ -51,6 +51,10 @@ class Config:
     def runs_dir(self) -> Path:
         return self.home / "runs"
 
+    @property
+    def reports_dir(self) -> Path:
+        return self.home / "reports"
+
     def resolve(self, path: str) -> Path:
         """Resolve a user-supplied path against the project root."""
         return self.project_root / Path(path).expanduser()

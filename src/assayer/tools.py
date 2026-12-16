@@ -17,6 +17,7 @@ from assayer.core.compare import compare_runs
 from assayer.core.dataset import load_dataset
 from assayer.core.runner import open_target, rescore, run_eval
 from assayer.errors import AssayerError
+from assayer.report import render_report, write_report
 
 CONFIRM_ABOVE_CASES = 200
 MAX_LISTED_REGRESSIONS = 20
@@ -40,6 +41,10 @@ class RunReport(BaseModel):
     num_errors: int
     result_path: str
     warnings: list[str]
+
+
+class ReportFile(BaseModel):
+    report_path: str
 
 
 class RunListItem(BaseModel):
@@ -223,8 +228,28 @@ def register_tools(server: MCPServer, config: Config) -> None:
                 )
                 for item in regressed[:MAX_LISTED_REGRESSIONS]
             ],
-            warnings=result.warnings,
+            warnings=[item.en for item in result.warnings],
         )
+
+    @server.tool()
+    @_reports_errors
+    def eval_report(
+        run_id: str, output: str | None = None, compare_with: str | None = None
+    ) -> ReportFile:
+        """Write a Markdown report of a run: summary, scores by tag, and cases to review.
+
+        output: a .md path, relative to the project root. Defaults to the reports folder.
+        compare_with: the id of a baseline run to compare this run against.
+        The report quotes inputs and outputs, which may be sensitive.
+        """
+        run = storage.load_run(config.runs_dir, run_id)
+        baseline = comparison = None
+        if compare_with is not None:
+            baseline = storage.load_run(config.runs_dir, compare_with)
+            comparison = compare_runs(baseline, run)
+        path = config.resolve(output) if output else config.reports_dir / f"{run_id}.md"
+        write_report(path, render_report(run, baseline, comparison))
+        return ReportFile(report_path=str(path))
 
     @server.tool()
     @_reports_errors

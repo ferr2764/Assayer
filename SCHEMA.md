@@ -21,7 +21,8 @@ Mỗi run được ghi vào một file `runs/<run_id>.json`. Sau khi phát hành
   "target": {
     "type": "prompt",
     "ref": "prompts/tra_loi.txt",
-    "model": "claude-haiku-5-5"
+    "model": "claude-haiku-5-5",
+    "template": "Trả lời ngắn gọn câu hỏi sau: {input}"
   },
   "scorers": ["contains", "json_valid"],
   "summary": {
@@ -67,6 +68,7 @@ Xem thêm một file đầy đủ, có case lỗi và case không chấm đượ
 - `schema_version` bắt buộc. Dashboard kiểm tra trường này trước khi đọc.
 - `score` của case là `null` nếu không có scorer nào áp dụng được.
 - `parent_run_id` là `run_id` của run gốc nếu run được tạo bởi `eval_score`, `null` nếu là run từ `eval_run`. Run gốc không bị thay đổi.
+- `target.template` là nguyên văn file prompt lúc chạy, `null` với target `func:`. Nhờ vậy vẫn biết run dùng bản prompt nào khi file đã sửa.
 - `pass_threshold` là ngưỡng đạt đã dùng cho run, lấy từ `ASSAYER_PASS_THRESHOLD`.
 - `pass_rate` là tỉ lệ case có `score >= pass_threshold`, tính trên `num_scored` (các case có `score` khác `null`).
 - `error` là chuỗi nếu case lỗi, `null` nếu không.

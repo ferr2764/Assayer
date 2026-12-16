@@ -12,7 +12,8 @@
   "target": {
     "type": "func",
     "ref": "app.chat.answer",
-    "model": null
+    "model": null,
+    "template": null
   },
   "scorers": [
     "exact_match"

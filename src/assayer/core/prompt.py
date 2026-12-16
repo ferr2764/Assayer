@@ -34,7 +34,6 @@ class PromptTarget:
     ) -> None:
         if info.model is None:
             raise TargetError("A prompt: target needs a model")
-        self.info = info
         self._model = info.model
         self._timeout = config.timeout
         self._max_tokens = config.max_tokens
@@ -47,6 +46,8 @@ class PromptTarget:
             raise TargetError(f"Prompt {path} is not valid UTF-8") from exc
         if PLACEHOLDER not in self._template:
             raise TargetError(f"Prompt {path} does not contain {PLACEHOLDER}")
+        # Kept with the results, since the file may change between runs.
+        self.info = info.model_copy(update={"template": self._template})
 
         self._client = client
         self._runner: asyncio.Runner | None = None

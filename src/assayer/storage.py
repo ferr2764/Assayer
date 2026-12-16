@@ -29,6 +29,7 @@ class TargetInfo(BaseModel):
     type: Literal["prompt", "func"]
     ref: str
     model: str | None
+    template: str | None = None
 
 
 class CaseScore(BaseModel):

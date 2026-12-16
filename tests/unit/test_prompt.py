@@ -71,6 +71,7 @@ def test_fills_the_template_and_reads_the_answer(config: Config) -> None:
     target.close()
     assert (result.output, result.error) == ("Hà Nội", None)
     assert (result.tokens_in, result.tokens_out) == (12, 5)
+    assert target.info.template == "Trả lời: {input}"
     first, second = api.requests
     assert first["model"] == "claude-haiku-5-5"
     assert first["max_tokens"] == 16000

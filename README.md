@@ -81,7 +81,7 @@ uv run pytest tests/e2e   # Gọi API thật, có tính phí. Tự bỏ qua nế
 ## Lưu ý an toàn
 
 - Target dạng `func:` sẽ import và chạy mã Python trong dự án của bạn. Mã chạy trong tiến trình con, nhưng **đó không phải sandbox**: nó có đầy đủ quyền của bạn, gồm đọc, ghi file và truy cập mạng. Chỉ dùng với mã bạn tin tưởng.
-- File kết quả và báo cáo chứa nguyên văn input và output. Nếu dataset có dữ liệu nhạy cảm, hãy thêm `evals/` vào `.gitignore`.
+- File kết quả và báo cáo chứa nguyên văn prompt, input và output. Nếu chúng có dữ liệu nhạy cảm, hãy thêm `evals/` vào `.gitignore`.
 
 ## Giấy phép
 

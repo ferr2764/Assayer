@@ -26,6 +26,7 @@ from assayer.storage import (
     Summary,
     TagSummary,
     TargetInfo,
+    is_truncated,
     make_run_id,
 )
 
@@ -211,6 +212,42 @@ def run_eval(
         summary=summarize(results, config.pass_threshold),
         by_tag=summarize_tags(results),
         cases=results,
+    )
+
+
+def rescore(parent: RunResult, scorers: Sequence[str], config: Config) -> RunResult:
+    """Score the stored outputs again as a new run, without calling the target.
+
+    The scorers apply to every case, including those that had their own in the dataset.
+    """
+    scorers = list(dict.fromkeys(scorers))
+    if not scorers:
+        raise ScorerError("No scorer given")
+    check_scorers(scorers)
+
+    created_at = datetime.now().astimezone().replace(microsecond=0)
+    results = []
+    for old in parent.cases:
+        scores: list[CaseScore] = []
+        if old.error is None and old.output is not None:
+            if is_truncated(old.output):
+                reason = "output đã bị cắt khi lưu, không chấm lại được"
+                scores = [CaseScore(scorer=name, score=None, reason=reason) for name in scorers]
+            else:
+                case = Case(id=old.id, input=old.input, expected=old.expected)
+                scores = score_output(old.output, case, scorers)
+        score = _mean([item.score for item in scores])
+        results.append(old.model_copy(update={"scores": scores, "score": score}))
+    return parent.model_copy(
+        update={
+            "run_id": make_run_id(created_at, parent.run_name),
+            "parent_run_id": parent.run_id,
+            "created_at": created_at,
+            "scorers": scorers,
+            "summary": summarize(results, config.pass_threshold),
+            "by_tag": summarize_tags(results),
+            "cases": results,
+        }
     )
 
 

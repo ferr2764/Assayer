@@ -13,11 +13,13 @@ from pydantic import BaseModel, Field
 
 from assayer import storage
 from assayer.config import Config
+from assayer.core.compare import compare_runs
 from assayer.core.dataset import load_dataset
-from assayer.core.runner import open_target, run_eval
+from assayer.core.runner import open_target, rescore, run_eval
 from assayer.errors import AssayerError
 
 CONFIRM_ABOVE_CASES = 200
+MAX_LISTED_REGRESSIONS = 20
 
 P = ParamSpec("P")
 T = TypeVar("T")
@@ -47,6 +49,28 @@ class RunListItem(BaseModel):
     mean_score: float | None
 
 
+class Regression(BaseModel):
+    id: str
+    score_a: float | None
+    score_b: float | None
+    error_b: str | None
+    reasons_b: list[str]
+
+
+class CompareReport(BaseModel):
+    mean_score_a: float | None
+    mean_score_b: float | None
+    delta: float | None
+    num_compared: int
+    num_scored_in_both: int
+    num_improved: int
+    num_regressed: int
+    num_unchanged: int
+    num_unscored: int
+    regressed: list[Regression]
+    warnings: list[str]
+
+
 def _reports_errors(func: Callable[P, T]) -> Callable[P, T]:
     """Let the client read expected errors. The SDK hides the text of any other exception."""
 
@@ -58,6 +82,23 @@ def _reports_errors(func: Callable[P, T]) -> Callable[P, T]:
             raise ToolError(str(exc)) from exc
 
     return wrapper
+
+
+def _save(result: storage.RunResult, config: Config, warnings: list[str]) -> RunReport:
+    saved, path = storage.save_run(config.runs_dir, result)
+    summary = saved.summary
+    return RunReport(
+        run_id=saved.run_id,
+        mean_score=summary.mean_score,
+        num_cases=summary.num_cases,
+        num_scored=summary.num_scored,
+        num_passed=sum(
+            case.score is not None and case.score >= summary.pass_threshold for case in saved.cases
+        ),
+        num_errors=summary.num_errors,
+        result_path=str(path),
+        warnings=warnings,
+    )
 
 
 def register_tools(server: MCPServer, config: Config) -> None:
@@ -104,21 +145,7 @@ def register_tools(server: MCPServer, config: Config) -> None:
             )
         finally:
             opened.close()
-        saved, path = storage.save_run(config.runs_dir, result)
-        summary = saved.summary
-        return RunReport(
-            run_id=saved.run_id,
-            mean_score=summary.mean_score,
-            num_cases=summary.num_cases,
-            num_scored=summary.num_scored,
-            num_passed=sum(
-                case.score is not None and case.score >= summary.pass_threshold
-                for case in saved.cases
-            ),
-            num_errors=summary.num_errors,
-            result_path=str(path),
-            warnings=data.warnings,
-        )
+        return _save(result, config, data.warnings)
 
     @server.tool()
     async def eval_run(
@@ -145,6 +172,59 @@ def register_tools(server: MCPServer, config: Config) -> None:
             return await anyio.to_thread.run_sync(work, abandon_on_cancel=True)
         finally:
             cancelled.set()
+
+    @server.tool()
+    @_reports_errors
+    def eval_score(run_id: str, scorers: list[str]) -> RunReport:
+        """Score the saved outputs of a run again, without calling the target.
+
+        Saves a new run and leaves the original unchanged. The scorers apply to every case,
+        including cases that name their own scorer in the dataset. See eval_run for the names.
+        """
+        result = rescore(storage.load_run(config.runs_dir, run_id), scorers, config)
+        truncated = sum(
+            case.output is not None and storage.is_truncated(case.output) for case in result.cases
+        )
+        warnings = []
+        if truncated:
+            warnings.append(f"{truncated} cases were not scored: their saved output was truncated")
+        return _save(result, config, warnings)
+
+    @server.tool()
+    @_reports_errors
+    def eval_compare(run_a: str, run_b: str) -> CompareReport:
+        """Compare run_b (the new run) against run_a (the baseline), matching cases by id.
+
+        Mean scores cover only cases scored in both runs, so they can differ from each run's own
+        mean. A case that starts failing with an error counts as regressed. Unscored cases had no
+        applicable scorer in at least one run. Lists up to 20 regressed cases.
+        """
+        result = compare_runs(
+            storage.load_run(config.runs_dir, run_a), storage.load_run(config.runs_dir, run_b)
+        )
+        regressed = result.of("regressed")
+        return CompareReport(
+            mean_score_a=result.mean_a,
+            mean_score_b=result.mean_b,
+            delta=result.delta,
+            num_compared=len(result.changes),
+            num_scored_in_both=result.num_scored_in_both,
+            num_improved=len(result.of("improved")),
+            num_regressed=len(regressed),
+            num_unchanged=len(result.of("unchanged")),
+            num_unscored=len(result.of("unscored")),
+            regressed=[
+                Regression(
+                    id=item.after.id,
+                    score_a=item.before.score,
+                    score_b=item.after.score,
+                    error_b=item.after.error,
+                    reasons_b=[score.reason for score in item.after.scores],
+                )
+                for item in regressed[:MAX_LISTED_REGRESSIONS]
+            ],
+            warnings=result.warnings,
+        )
 
     @server.tool()
     @_reports_errors

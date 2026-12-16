@@ -82,3 +82,27 @@ def test_over_stdio(config: Config) -> None:
     )
     assert not result.is_error, result.content
     assert result.structured_content["mean_score"] == 1
+
+
+def test_score_then_compare(config: Config) -> None:
+    write_project(config.project_root, 2)
+    server = create_server(config)
+    first = call(
+        server, "eval_run", dataset="qa.jsonl", target="func:app.answer", scorers=["exact_match"]
+    ).structured_content
+    second = call(
+        server, "eval_score", run_id=first["run_id"], scorers=["json_valid"]
+    ).structured_content
+    assert second["run_id"] != first["run_id"]
+    assert (second["mean_score"], second["warnings"]) == (0, [])
+
+    report = call(
+        server, "eval_compare", run_a=first["run_id"], run_b=second["run_id"]
+    ).structured_content
+    assert (report["mean_score_a"], report["mean_score_b"], report["delta"]) == (1, 0, -1)
+    assert (report["num_regressed"], len(report["regressed"])) == (2, 2)
+    assert "different scorers" in report["warnings"][0]
+
+    missing = call(server, "eval_compare", run_a=first["run_id"], run_b="nope")
+    assert missing.is_error
+    assert "Run not found: nope" in missing.content[0].text

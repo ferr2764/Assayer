@@ -2,7 +2,7 @@
 
 MCP server cho phép AI assistant (Claude Code, Claude Desktop và các client MCP khác) chạy bộ đánh giá (eval) lên prompt hoặc hàm Python, lưu kết quả và so sánh giữa các lần chạy.
 
-> **Trạng thái:** đang phát triển, chưa phát hành. Hiện chạy được eval cho hàm Python. Chưa có: target dạng prompt, chấm lại, so sánh hai run và báo cáo Markdown.
+> **Trạng thái:** đang phát triển, chưa phát hành. Hiện chạy được eval cho hàm Python. Chưa có: target dạng prompt và báo cáo Markdown.
 
 ## Dùng thử
 
@@ -34,6 +34,8 @@ Kết quả được ghi vào `evals/runs/` theo [định dạng này](SCHEMA.md
 |---|---|
 | `eval_load_dataset` | Kiểm tra dataset, báo các dòng lỗi |
 | `eval_run` | Chạy target, chấm điểm và lưu kết quả |
+| `eval_score` | Chấm lại output đã lưu bằng scorer khác, tạo run mới |
+| `eval_compare` | So sánh run mới với run gốc: case nào tốt lên, xấu đi |
 | `eval_list_runs` | Liệt kê các run gần nhất |
 
 ## Scorer
@@ -46,7 +48,7 @@ Kết quả được ghi vào `evals/runs/` theo [định dạng này](SCHEMA.md
 | `json_valid` | Output là JSON hợp lệ |
 | `json_match` | Tỉ lệ khóa trong `expected` có giá trị khớp |
 
-Case có trường `scorer` riêng sẽ dùng scorer đó thay cho danh sách truyền vào `eval_run`.
+Case có trường `scorer` riêng sẽ dùng scorer đó thay cho danh sách truyền vào `eval_run`. Riêng `eval_score` áp dụng scorer được truyền vào cho mọi case.
 
 ## Cấu hình
 

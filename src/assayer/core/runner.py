@@ -8,15 +8,16 @@ import subprocess
 import threading
 import time
 from collections.abc import Sequence
-from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Any
 
 from assayer.config import Config
 from assayer.core.dataset import Case, Dataset
 from assayer.core.process import ProcessGroup
+from assayer.core.prompt import PromptTarget
 from assayer.core.scorers import SCORERS, check_scorers
+from assayer.core.target import Target, TargetOutput
 from assayer.errors import ScorerError, TargetError
 from assayer.storage import (
     CaseResult,
@@ -36,24 +37,6 @@ WORKER = Path(__file__).with_name("worker.py")
 EXIT_GRACE_SECONDS = 2.0
 
 
-@dataclass(frozen=True)
-class TargetOutput:
-    output: str | None
-    error: str | None
-    latency_ms: int
-    tokens_in: int | None = None
-    tokens_out: int | None = None
-
-
-class Target(Protocol):
-    info: TargetInfo
-
-    def call(self, value: Any) -> TargetOutput:
-        """Run one case. Case failures go in `error`; TargetError aborts the run."""
-
-    def close(self) -> None: ...
-
-
 def parse_target(text: str) -> TargetInfo:
     kind, _, rest = text.partition(":")
     if kind == "func" and re.fullmatch(r"[^\W\d]\w*(\.[^\W\d]\w*)+", rest):
@@ -70,7 +53,7 @@ def parse_target(text: str) -> TargetInfo:
 def open_target(text: str, config: Config) -> Target:
     info = parse_target(text)
     if info.type == "prompt":
-        raise TargetError("prompt: targets are not supported yet. Use a func: target")
+        return PromptTarget(info, config)
     return FuncTarget(info, config)
 
 
@@ -90,6 +73,9 @@ class FuncTarget:
             function,
         ]
         self._process: ProcessGroup | None = None
+
+    def estimate_tokens(self, cases: Sequence[Case]) -> int | None:
+        return None
 
     def call(self, value: Any) -> TargetOutput:
         process = self._process or self._start()
@@ -189,7 +175,8 @@ def run_eval(
         raise ScorerError(f"No scorer given, and these cases have none: {', '.join(missing[:5])}")
 
     created_at = datetime.now().astimezone().replace(microsecond=0)
-    name = run_name or Path(target.info.ref).name
+    ref = Path(target.info.ref)
+    name = run_name or (ref.stem if target.info.type == "prompt" else ref.name)
     results: list[CaseResult] = []
     for index, case in enumerate(cases, start=1):
         if cancelled is not None and cancelled.is_set():

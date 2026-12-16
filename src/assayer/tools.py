@@ -223,7 +223,7 @@ def register_tools(server: MCPServer, config: Config) -> None:
                 )
                 for item in regressed[:MAX_LISTED_REGRESSIONS]
             ],
-            warnings=result.warnings,
+            warnings=[item.en for item in result.warnings],
         )
 
     @server.tool()

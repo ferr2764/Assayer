@@ -3,12 +3,19 @@
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from math import isclose
-from typing import Literal
+from typing import Literal, NamedTuple
 
 from assayer.errors import CompareError
 from assayer.storage import CaseResult, RunResult
 
 Change = Literal["improved", "regressed", "unchanged", "unscored"]
+
+
+class Warn(NamedTuple):
+    """English for the MCP client, Vietnamese for the report."""
+
+    en: str
+    vi: str
 
 
 @dataclass(frozen=True)
@@ -27,7 +34,7 @@ class Comparison:
     mean_a: float | None
     mean_b: float | None
     delta: float | None
-    warnings: list[str] = field(default_factory=list)
+    warnings: list[Warn] = field(default_factory=list)
 
     def of(self, change: Change) -> list[CaseChange]:
         return [item for item in self.changes if item.change == change]
@@ -71,19 +78,32 @@ def _rank(case: CaseResult) -> float | None:
     return -1.0 if case.error is not None else case.score
 
 
-def _warnings(a: RunResult, b: RunResult, changes: Sequence[CaseChange]) -> list[str]:
+def _warnings(a: RunResult, b: RunResult, changes: Sequence[CaseChange]) -> list[Warn]:
     warnings = []
     if a.dataset.sha256 != b.dataset.sha256:
-        warnings.append("The runs used different dataset contents")
-    if a.summary.pass_threshold != b.summary.pass_threshold:
         warnings.append(
-            f"The runs used different pass thresholds ({a.summary.pass_threshold:g} and "
-            f"{b.summary.pass_threshold:g}), so their pass rates are not comparable"
+            Warn(
+                "The runs used different dataset contents",
+                "Hai run dùng dataset có nội dung khác nhau",
+            )
+        )
+    old, new = a.summary.pass_threshold, b.summary.pass_threshold
+    if old != new:
+        warnings.append(
+            Warn(
+                f"The runs used different pass thresholds ({old:g} and {new:g}), "
+                "so their pass rates are not comparable",
+                f"Hai run dùng ngưỡng đạt khác nhau ({old:g} và {new:g}), "
+                "nên không so sánh được tỉ lệ đạt",
+            )
         )
     only_a, only_b = len(a.cases) - len(changes), len(b.cases) - len(changes)
     if only_a or only_b:
         warnings.append(
-            f"Ignored cases found in one run only: {only_a} in run_a, {only_b} in run_b"
+            Warn(
+                f"Ignored cases found in one run only: {only_a} in run_a, {only_b} in run_b",
+                f"Bỏ qua các case chỉ có ở một run: {only_a} ở run mốc, {only_b} ở run này",
+            )
         )
     rescored = sum(
         bool(item.before.scores and item.after.scores)
@@ -92,5 +112,10 @@ def _warnings(a: RunResult, b: RunResult, changes: Sequence[CaseChange]) -> list
         for item in changes
     )
     if rescored:
-        warnings.append(f"{rescored} cases were scored with different scorers in the two runs")
+        warnings.append(
+            Warn(
+                f"{rescored} cases were scored with different scorers in the two runs",
+                f"{rescored} case được chấm bằng scorer khác nhau ở hai run",
+            )
+        )
     return warnings

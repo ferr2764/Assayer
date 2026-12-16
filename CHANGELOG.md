@@ -28,3 +28,7 @@ Bản phát hành đầu tiên. Tên package là `assayer-mcp`, tên import là 
 - Năm scorer: `exact_match`, `contains`, `regex`, `json_valid`, `json_match`.
 - CI chạy ruff, mypy và unit test trên Linux và Windows.
 - Dataset và kết quả mẫu trong `tests/fixtures/`.
+
+[Unreleased]: https://github.com/ferr2764/Assayer/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/ferr2764/Assayer/compare/v0.1.0...v0.1.1
+[0.1.0]: https://github.com/ferr2764/Assayer/releases/tag/v0.1.0

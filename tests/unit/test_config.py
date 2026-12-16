@@ -19,6 +19,8 @@ def test_defaults(tmp_path: Path) -> None:
         ("ASSAYER_TIMEOUT", "0"),
         ("ASSAYER_TIMEOUT", "soon"),
         ("ASSAYER_TIMEOUT", "nan"),
+        ("ASSAYER_MAX_TOKENS", "0"),
+        ("ASSAYER_MAX_TOKENS", "1.5"),
         ("ASSAYER_PASS_THRESHOLD", "1.5"),
         ("ASSAYER_LOG_LEVEL", "LOUD"),
         ("ASSAYER_PROJECT_ROOT", "/no/such/directory"),

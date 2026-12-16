@@ -18,6 +18,7 @@ class Config:
     home: Path
     project_python: str | None = None
     timeout: float = 60.0
+    max_tokens: int = 16000
     pass_threshold: float = 1.0
     log_level: str = "INFO"
 
@@ -31,6 +32,9 @@ class Config:
         timeout = _number(env, "ASSAYER_TIMEOUT", 60.0)
         if timeout <= 0:
             raise ConfigError("ASSAYER_TIMEOUT must be greater than 0")
+        max_tokens = _number(env, "ASSAYER_MAX_TOKENS", 16000.0)
+        if max_tokens < 1 or not max_tokens.is_integer():
+            raise ConfigError("ASSAYER_MAX_TOKENS must be a positive whole number")
         threshold = _number(env, "ASSAYER_PASS_THRESHOLD", 1.0)
         if not 0 <= threshold <= 1:
             raise ConfigError("ASSAYER_PASS_THRESHOLD must be between 0 and 1")
@@ -43,6 +47,7 @@ class Config:
             home=root / Path(env.get("ASSAYER_HOME") or "evals").expanduser(),
             project_python=env.get("ASSAYER_PROJECT_PYTHON") or None,
             timeout=timeout,
+            max_tokens=int(max_tokens),
             pass_threshold=threshold,
             log_level=log_level,
         )

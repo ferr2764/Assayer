@@ -55,6 +55,10 @@ def test_large_dataset_needs_confirm_or_limit(config: Config) -> None:
     refused = call(server, "eval_run", **args)
     assert refused.is_error
     assert "201 cases" in refused.content[0].text
+    assert "tokens" not in refused.content[0].text
+    (config.project_root / "p.txt").write_text("Answer: {input}")
+    prompt = call(server, "eval_run", **{**args, "target": "prompt:p.txt@claude-haiku-5-5"})
+    assert "roughly 603 input tokens" in prompt.content[0].text
     assert not config.runs_dir.exists()
     assert call(server, "eval_run", **args, limit=1).structured_content["num_cases"] == 1
     assert call(server, "eval_run", **args, confirm=True).structured_content["num_cases"] == 201

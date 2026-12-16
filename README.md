@@ -2,7 +2,7 @@
 
 MCP server cho phép AI assistant (Claude Code, Claude Desktop và các client MCP khác) chạy bộ đánh giá (eval) lên prompt hoặc hàm Python, lưu kết quả và so sánh giữa các lần chạy.
 
-> **Trạng thái:** đang phát triển, chưa phát hành. Hiện chạy được eval cho hàm Python. Chưa có: target dạng prompt và báo cáo Markdown.
+> **Trạng thái:** đang phát triển, chưa phát hành. Hiện chạy được eval cho hàm Python. Chưa có: target dạng prompt.
 
 ## Dùng thử
 
@@ -36,6 +36,7 @@ Kết quả được ghi vào `evals/runs/` theo [định dạng này](SCHEMA.md
 | `eval_run` | Chạy target, chấm điểm và lưu kết quả |
 | `eval_score` | Chấm lại output đã lưu bằng scorer khác, tạo run mới |
 | `eval_compare` | So sánh run mới với run gốc: case nào tốt lên, xấu đi |
+| `eval_report` | Xuất báo cáo Markdown vào `evals/reports/`, có thể kèm so sánh với run khác |
 | `eval_list_runs` | Liệt kê các run gần nhất |
 
 ## Scorer

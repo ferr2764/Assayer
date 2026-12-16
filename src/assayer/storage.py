@@ -163,6 +163,10 @@ def _read(path: Path) -> RunResult:
         ) from exc
 
 
+def is_truncated(text: str) -> bool:
+    return text.endswith(TRUNCATION_MARK)
+
+
 def _clean(text: str | None) -> str | None:
     """Make text encodable as UTF-8 and cap its size."""
     if text is None:

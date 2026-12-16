@@ -21,5 +21,9 @@ class TargetError(AssayerError):
     """The target cannot be run, as opposed to one case failing."""
 
 
+class CompareError(AssayerError):
+    """Two runs have nothing to compare."""
+
+
 class StorageError(AssayerError):
     """A run cannot be read or written."""

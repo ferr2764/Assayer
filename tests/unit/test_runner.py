@@ -9,9 +9,9 @@ import pytest
 
 from assayer.config import Config
 from assayer.core.dataset import Case, Dataset, load_dataset
-from assayer.core.runner import TargetOutput, open_target, parse_target, run_eval
+from assayer.core.runner import TargetOutput, open_target, parse_target, rescore, run_eval
 from assayer.errors import ScorerError, TargetError
-from assayer.storage import RunResult, TargetInfo
+from assayer.storage import MAX_TEXT_BYTES, RunResult, TargetInfo, save_run
 
 APP = """
 import atexit, os, subprocess, sys, time
@@ -206,3 +206,27 @@ def test_limit_scorer_checks_and_cancel(config: Config) -> None:
     cancelled.set()
     with pytest.raises(TargetError, match="cancelled"):
         run_eval(data, FakeTarget(ok), ["contains"], config, cancelled=cancelled)
+
+
+def test_rescore_applies_scorers_to_every_case(fixtures: Path, config: Config) -> None:
+    parent = RunResult.model_validate_json((fixtures / "run_qa_sample.json").read_bytes())
+    before = parent.model_copy(deep=True)
+    result = rescore(parent, ["json_valid"], replace(config, pass_threshold=0.5))
+    assert parent == before
+    assert result.parent_run_id == parent.run_id
+    assert result.run_id != parent.run_id
+    # q001 is prose, q002 an object, q003 the number 4, q004 an error, q005 prose.
+    assert [case.score for case in result.cases] == [0, 1, 1, None, 0]
+    assert [case.output for case in result.cases] == [case.output for case in parent.cases]
+    assert (result.summary.mean_score, result.summary.pass_threshold) == (0.5, 0.5)
+    with pytest.raises(ScorerError, match="No scorer"):
+        rescore(parent, [], config)
+
+
+def test_rescore_skips_truncated_output(fixtures: Path, config: Config, tmp_path: Path) -> None:
+    parent = RunResult.model_validate_json((fixtures / "run_qa_sample.json").read_bytes())
+    parent.cases[0].output = "Hà Nội" + "x" * MAX_TEXT_BYTES
+    saved, _ = save_run(tmp_path, parent)
+    case = rescore(saved, ["contains"], config).cases[0]
+    assert case.score is None
+    assert "bị cắt" in case.scores[0].reason

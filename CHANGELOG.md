@@ -7,5 +7,8 @@
 ### Added
 
 - Khung dự án: cấu hình package, công cụ kiểm tra chất lượng và tài liệu ban đầu.
-- CI chạy ruff và mypy.
+- MCP server với các tool `eval_load_dataset`, `eval_run` và `eval_list_runs`.
+- Target dạng `func:`, chạy trong tiến trình con bằng Python của dự án người dùng.
+- Năm scorer: `exact_match`, `contains`, `regex`, `json_valid`, `json_match`.
+- CI chạy ruff, mypy và unit test trên Linux và Windows.
 - Dataset và kết quả mẫu trong `tests/fixtures/`.

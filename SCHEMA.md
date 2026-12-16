@@ -1,6 +1,6 @@
 # Định dạng kết quả
 
-Phiên bản schema: `1.0` (bản nháp, chưa được hiện thực, có thể thay đổi trước bản `v0.1.0`).
+Phiên bản schema: `1.0` (bản nháp, có thể thay đổi trước bản `v0.1.0`).
 
 Mỗi run được ghi vào một file `runs/<run_id>.json`. Sau khi phát hành, các trường bắt buộc không thay đổi nếu không tăng `schema_version`.
 

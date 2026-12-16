@@ -2,11 +2,11 @@
 
 MCP server cho phép AI assistant (Claude Code, Claude Desktop và các client MCP khác) chạy bộ đánh giá (eval) lên prompt hoặc hàm Python, lưu kết quả và so sánh giữa các lần chạy.
 
-> **Trạng thái:** đang phát triển, chưa phát hành. Hiện chạy được eval cho hàm Python. Chưa có: target dạng prompt.
+> **Trạng thái:** đang phát triển, chưa phát hành. Chạy được eval cho hàm Python và prompt.
 
 ## Dùng thử
 
-Dự án của bạn cần có `.venv`. Nếu dùng Python ở nơi khác, đặt thêm `ASSAYER_PROJECT_PYTHON`.
+Để eval hàm Python, dự án của bạn cần có `.venv`. Nếu dùng Python ở nơi khác, đặt thêm `ASSAYER_PROJECT_PYTHON`.
 
 1. Đăng ký với Claude Code:
 
@@ -25,6 +25,16 @@ Dự án của bạn cần có `.venv`. Nếu dùng Python ở nơi khác, đặ
 3. Viết hàm nhận `input` và trả về chuỗi, ví dụ `answer` trong `app/chat.py`.
 
 4. Nhờ Claude: "Chạy eval `evals/data/qa.jsonl` với target `func:app.chat.answer`, scorer `contains`".
+
+### Eval một prompt
+
+Tạo file template có chứa `{input}`, ví dụ `prompts/tra_loi.txt`:
+
+```text
+Trả lời ngắn gọn câu hỏi sau: {input}
+```
+
+Sau đó dùng target `prompt:prompts/tra_loi.txt@claude-haiku-5-5`. Cần đăng nhập bằng `ant auth login`, hoặc đặt `ANTHROPIC_API_KEY` trong môi trường của MCP server. Mỗi case là một lần gọi API có tính phí, nên hãy chạy thử với `limit` trước.
 
 Kết quả được ghi vào `evals/runs/` theo [định dạng này](SCHEMA.md).
 
@@ -65,12 +75,13 @@ uv run ruff check .
 uv run ruff format --check .
 uv run mypy src
 uv run pytest tests/unit
+uv run pytest tests/e2e   # Gọi API thật, có tính phí. Tự bỏ qua nếu không có ANTHROPIC_API_KEY
 ```
 
 ## Lưu ý an toàn
 
 - Target dạng `func:` sẽ import và chạy mã Python trong dự án của bạn. Mã chạy trong tiến trình con, nhưng **đó không phải sandbox**: nó có đầy đủ quyền của bạn, gồm đọc, ghi file và truy cập mạng. Chỉ dùng với mã bạn tin tưởng.
-- File kết quả và báo cáo chứa nguyên văn input và output. Nếu dataset có dữ liệu nhạy cảm, hãy thêm `evals/` vào `.gitignore`.
+- File kết quả và báo cáo chứa nguyên văn prompt, input và output. Nếu chúng có dữ liệu nhạy cảm, hãy thêm `evals/` vào `.gitignore`.
 
 ## Giấy phép
 

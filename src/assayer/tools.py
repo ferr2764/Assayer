@@ -132,13 +132,16 @@ def register_tools(server: MCPServer, config: Config) -> None:
         confirm: bool,
     ) -> RunReport:
         data = load_dataset(config.resolve(dataset))
-        if len(data.cases) > CONFIRM_ABOVE_CASES and limit is None and not confirm:
-            raise ToolError(
-                f"The dataset has {len(data.cases)} cases and the target would be called once for "
-                "each. Set limit to try a few first, or confirm=true to run them all."
-            )
         opened = open_target(target, config)
         try:
+            if len(data.cases) > CONFIRM_ABOVE_CASES and limit is None and not confirm:
+                tokens = opened.estimate_tokens(data.cases)
+                cost = f" (very roughly {tokens:,} input tokens, plus output)" if tokens else ""
+                raise ToolError(
+                    f"The dataset has {len(data.cases)} cases and the target would be called once "
+                    f"for each{cost}. Set limit to try a few first, or confirm=true to run them "
+                    "all."
+                )
             result = run_eval(
                 data,
                 opened,
@@ -163,8 +166,11 @@ def register_tools(server: MCPServer, config: Config) -> None:
     ) -> RunReport:
         """Run a target on every case of a dataset, score the outputs, and save the run.
 
-        target: 'func:<module.function>', a Python function in the project that takes the case
-        input and returns a string. It executes project code with the user's permissions.
+        target: one of
+        - 'func:<module.function>', a Python function in the project that takes the case input
+          and returns a string. It executes project code with the user's permissions.
+        - 'prompt:<file>@<model>', a text file containing {input}, sent to an Anthropic model,
+          e.g. 'prompt:prompts/answer.txt@claude-haiku-5-5'. Every case is a paid API call.
         scorers: any of exact_match, contains, regex, json_valid, json_match. A case that names
         its own scorer uses that one instead.
         limit: run only the first N cases.

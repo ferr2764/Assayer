@@ -11,6 +11,7 @@
 - Tool `eval_score` chấm lại một run và `eval_compare` so sánh hai run.
 - Tool `eval_report` xuất báo cáo Markdown.
 - Target dạng `func:`, chạy trong tiến trình con bằng Python của dự án người dùng.
+- Target dạng `prompt:`, gọi model Anthropic.
 - Năm scorer: `exact_match`, `contains`, `regex`, `json_valid`, `json_match`.
 - CI chạy ruff, mypy và unit test trên Linux và Windows.
 - Dataset và kết quả mẫu trong `tests/fixtures/`.

@@ -9,7 +9,8 @@ import pytest
 
 from assayer.config import Config
 from assayer.core.dataset import Case, Dataset, load_dataset
-from assayer.core.runner import TargetOutput, open_target, parse_target, rescore, run_eval
+from assayer.core.runner import open_target, parse_target, rescore, run_eval
+from assayer.core.target import TargetOutput
 from assayer.errors import ScorerError, TargetError
 from assayer.storage import MAX_TEXT_BYTES, RunResult, TargetInfo, save_run
 
@@ -155,16 +156,14 @@ def test_refuses_site_packages_inside_the_project(
     assert not (project.project_root / "ran.txt").exists()
 
 
-def test_prompt_target_is_not_supported_yet(config: Config) -> None:
-    with pytest.raises(TargetError, match="not supported yet"):
-        open_target("prompt:a.txt@model", config)
-
-
 class FakeTarget:
     info = TargetInfo(type="func", ref="app.chat.answer", model=None)
 
     def __init__(self, outputs: list[TargetOutput]) -> None:
         self.outputs = iter(outputs)
+
+    def estimate_tokens(self, cases: object) -> None:
+        return None
 
     def call(self, value: object) -> TargetOutput:
         return next(self.outputs)

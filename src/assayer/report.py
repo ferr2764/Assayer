@@ -20,6 +20,8 @@ def render_report(
 ) -> str:
     """Render the run, plus how it differs from the baseline if both extras are given."""
     parts = [MARKER, f"# Báo cáo eval: {_inline(run.run_name)}", _summary(run)]
+    if run.target.template is not None:
+        parts += ["## Prompt", _block(run.target.template)]
     if run.by_tag:
         parts += ["## Điểm theo tag", _tags(run)]
     if baseline is not None and comparison is not None:

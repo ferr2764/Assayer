@@ -48,6 +48,12 @@ def test_untrusted_text_cannot_break_the_layout(sample: RunResult) -> None:
     assert "`````text\n```\n# fake heading\n````\n`````" in text
 
 
+def test_shows_the_prompt(sample: RunResult) -> None:
+    assert "## Prompt" not in render_report(sample)
+    sample.target.template = "Trả lời: {input}"
+    assert "## Prompt\n\n```text\nTrả lời: {input}\n```" in render_report(sample)
+
+
 def test_limits_cases_and_text(sample: RunResult) -> None:
     case = sample.cases[1].model_copy(update={"output": "x" * 5000})
     sample.cases = [case] * (MAX_CASES + 5)

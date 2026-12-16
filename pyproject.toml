@@ -1,6 +1,6 @@
 [project]
 name = "assayer-mcp"
-version = "0.1.0"
+version = "0.1.1"
 description = "MCP server for running evals on prompts and functions, storing results, and comparing runs"
 readme = "README.md"
 license = "MIT"
@@ -13,6 +13,13 @@ dependencies = [
     "mcp>=2.3.0,<3",
     "pydantic>=2.14.4,<3",
 ]
+
+[project.scripts]
+assayer-mcp = "assayer.server:main"
+
+[project.urls]
+Repository = "https://github.com/ferr2764/Assayer"
+Changelog = "https://github.com/ferr2764/Assayer/blob/main/CHANGELOG.md"
 
 [build-system]
 requires = ["uv_build>=0.13.15,<0.14"]

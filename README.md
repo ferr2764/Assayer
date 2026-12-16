@@ -2,15 +2,11 @@
 
 MCP server cho phép AI assistant (Claude Code, Claude Desktop và các client MCP khác) chạy bộ đánh giá (eval) lên prompt hoặc hàm Python, lưu kết quả và so sánh giữa các lần chạy.
 
-> **Trạng thái:** bản đầu tiên, `v0.1.0`. Tên package là `assayer-mcp`, chưa có trên PyPI. Package `assayer` ở đó là một dự án khác.
+> Cài bằng tên `assayer-mcp`. Package `assayer` trên PyPI là một dự án khác.
 
 ## Cài đặt
 
-Cần Python 3.11 trở lên và [uv](https://docs.astral.sh/uv/).
-
-```bash
-git clone --branch v0.1.0 https://github.com/ferr2764/Assayer.git
-```
+Chỉ cần có [uv](https://docs.astral.sh/uv/). Lệnh `uvx assayer-mcp` trong các cấu hình dưới đây tự tải Assayer về và chạy.
 
 ## Bắt đầu
 
@@ -21,7 +17,7 @@ git clone --branch v0.1.0 https://github.com/ferr2764/Assayer.git
    ```bash
    claude mcp add --transport stdio assayer \
      --env ASSAYER_PROJECT_ROOT=/đường/dẫn/dự-án-của-bạn \
-     -- uv run --directory /đường/dẫn/assayer python -m assayer
+     -- uvx assayer-mcp
    ```
 
    Hoặc tạo file `.mcp.json` ở thư mục gốc dự án của bạn. Đừng ghi API key vào file này.
@@ -30,15 +26,15 @@ git clone --branch v0.1.0 https://github.com/ferr2764/Assayer.git
    {
      "mcpServers": {
        "assayer": {
-         "command": "uv",
-         "args": ["run", "--directory", "/đường/dẫn/assayer", "python", "-m", "assayer"],
+         "command": "uvx",
+         "args": ["assayer-mcp"],
          "env": {"ASSAYER_PROJECT_ROOT": "/đường/dẫn/dự-án-của-bạn"}
        }
      }
    }
    ```
 
-2. Viết dataset JSONL, mỗi dòng một case ([ví dụ đầy đủ](tests/fixtures/qa.jsonl)):
+2. Viết dataset JSONL, mỗi dòng một case ([ví dụ đầy đủ](https://github.com/ferr2764/Assayer/blob/main/tests/fixtures/qa.jsonl)):
 
    ```json
    {"id": "q001", "input": "Thủ đô của Việt Nam là gì?", "expected": "Hà Nội", "scorer": "contains"}
@@ -58,7 +54,7 @@ Trả lời ngắn gọn câu hỏi sau: {input}
 
 Sau đó dùng target `prompt:prompts/tra_loi.txt@claude-haiku-5-5`. Cần đăng nhập bằng `ant auth login`, hoặc đặt `ANTHROPIC_API_KEY` trong môi trường của MCP server. Mỗi case là một lần gọi API có tính phí, nên hãy chạy thử với `limit` trước.
 
-Kết quả được ghi vào `evals/runs/` theo [định dạng này](SCHEMA.md).
+Kết quả được ghi vào `evals/runs/` theo [định dạng này](https://github.com/ferr2764/Assayer/blob/main/SCHEMA.md).
 
 ## Tool
 
@@ -85,9 +81,11 @@ Case có trường `scorer` riêng sẽ dùng scorer đó thay cho danh sách tr
 
 ## Cấu hình
 
-Các biến môi trường nằm trong [.env.example](.env.example).
+Các biến môi trường nằm trong [.env.example](https://github.com/ferr2764/Assayer/blob/main/.env.example).
 
 ## Phát triển
+
+Cần Python 3.11 trở lên và uv. Để Claude Code chạy bản trong repo, thay `uvx assayer-mcp` bằng `uv run --directory /đường/dẫn/Assayer python -m assayer`.
 
 ```bash
 uv sync
@@ -105,4 +103,4 @@ uv run pytest tests/e2e   # Gọi API thật, có tính phí. Tự bỏ qua nế
 
 ## Giấy phép
 
-[MIT](LICENSE)
+[MIT](https://github.com/ferr2764/Assayer/blob/main/LICENSE)

@@ -4,6 +4,15 @@
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-16
+
+Bản đầu tiên trên PyPI. Không thay đổi cách chấm điểm hay định dạng kết quả.
+
+### Added
+
+- Lệnh `assayer-mcp`, để chạy bằng `uvx assayer-mcp` mà không cần clone repo.
+- Workflow tự động phát hành lên PyPI khi có tag mới.
+
 ## [0.1.0] - 2026-12-16
 
 Bản phát hành đầu tiên. Tên package là `assayer-mcp`, tên import là `assayer`.

@@ -31,5 +31,8 @@ def main() -> int:
         level=config.log_level,
         format="%(asctime)s %(levelname)s %(name)s: %(message)s",
     )
+    # At DEBUG these log whole requests and responses, which hold the user's data.
+    for name in ("anthropic", "httpx2", "httpcore2"):
+        logging.getLogger(name).setLevel(logging.WARNING)
     create_server(config).run()
     return 0

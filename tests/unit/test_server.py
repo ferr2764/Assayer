@@ -103,6 +103,13 @@ def test_score_then_compare(config: Config) -> None:
     assert (report["num_regressed"], len(report["regressed"])) == (2, 2)
     assert "different scorers" in report["warnings"][0]
 
+    written = call(
+        server, "eval_report", run_id=second["run_id"], compare_with=first["run_id"]
+    ).structured_content
+    path = Path(written["report_path"])
+    assert path == config.reports_dir / f"{second['run_id']}.md"
+    assert "- Xấu đi: 2" in path.read_text(encoding="utf-8")
+
     missing = call(server, "eval_compare", run_a=first["run_id"], run_b="nope")
     assert missing.is_error
     assert "Run not found: nope" in missing.content[0].text

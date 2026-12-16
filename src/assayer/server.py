@@ -14,7 +14,9 @@ from assayer.tools import register_tools
 
 def create_server(config: Config) -> MCPServer:
     # Config has already validated the level name.
-    server = MCPServer("assayer", version=version("assayer"), log_level=cast(Any, config.log_level))
+    server = MCPServer(
+        "assayer", version=version("assayer-mcp"), log_level=cast(Any, config.log_level)
+    )
     register_tools(server, config)
     return server
 

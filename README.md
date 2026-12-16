@@ -2,9 +2,17 @@
 
 MCP server cho phép AI assistant (Claude Code, Claude Desktop và các client MCP khác) chạy bộ đánh giá (eval) lên prompt hoặc hàm Python, lưu kết quả và so sánh giữa các lần chạy.
 
-> **Trạng thái:** đang phát triển, chưa phát hành. Chạy được eval cho hàm Python và prompt.
+> **Trạng thái:** bản đầu tiên, `v0.1.0`. Tên package là `assayer-mcp`, chưa có trên PyPI. Package `assayer` ở đó là một dự án khác.
 
-## Dùng thử
+## Cài đặt
+
+Cần Python 3.11 trở lên và [uv](https://docs.astral.sh/uv/).
+
+```bash
+git clone --branch v0.1.0 https://github.com/ferr2764/Assayer.git
+```
+
+## Bắt đầu
 
 Để eval hàm Python, dự án của bạn cần có `.venv`. Nếu dùng Python ở nơi khác, đặt thêm `ASSAYER_PROJECT_PYTHON`.
 
@@ -14,6 +22,20 @@ MCP server cho phép AI assistant (Claude Code, Claude Desktop và các client M
    claude mcp add --transport stdio assayer \
      --env ASSAYER_PROJECT_ROOT=/đường/dẫn/dự-án-của-bạn \
      -- uv run --directory /đường/dẫn/assayer python -m assayer
+   ```
+
+   Hoặc tạo file `.mcp.json` ở thư mục gốc dự án của bạn. Đừng ghi API key vào file này.
+
+   ```json
+   {
+     "mcpServers": {
+       "assayer": {
+         "command": "uv",
+         "args": ["run", "--directory", "/đường/dẫn/assayer", "python", "-m", "assayer"],
+         "env": {"ASSAYER_PROJECT_ROOT": "/đường/dẫn/dự-án-của-bạn"}
+       }
+     }
+   }
    ```
 
 2. Viết dataset JSONL, mỗi dòng một case ([ví dụ đầy đủ](tests/fixtures/qa.jsonl)):
@@ -66,8 +88,6 @@ Case có trường `scorer` riêng sẽ dùng scorer đó thay cho danh sách tr
 Các biến môi trường nằm trong [.env.example](.env.example).
 
 ## Phát triển
-
-Cần Python 3.11 trở lên và [uv](https://docs.astral.sh/uv/).
 
 ```bash
 uv sync

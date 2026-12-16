@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-16
+
+Bản phát hành đầu tiên. Tên package là `assayer-mcp`, tên import là `assayer`.
+
 ### Added
 
 - Khung dự án: cấu hình package, công cụ kiểm tra chất lượng và tài liệu ban đầu.

@@ -25,5 +25,9 @@ class CompareError(AssayerError):
     """Two runs have nothing to compare."""
 
 
+class ReportError(AssayerError):
+    """A report cannot be written."""
+
+
 class StorageError(AssayerError):
     """A run cannot be read or written."""

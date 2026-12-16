@@ -6,7 +6,7 @@
 
 ## [0.1.0] - 2026-12-16
 
-Bản phát hành đầu tiên.
+Bản phát hành đầu tiên. Tên package là `assayer-mcp`, tên import là `assayer`.
 
 ### Added
 

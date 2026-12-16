@@ -2,7 +2,7 @@
 
 MCP server cho phép AI assistant (Claude Code, Claude Desktop và các client MCP khác) chạy bộ đánh giá (eval) lên prompt hoặc hàm Python, lưu kết quả và so sánh giữa các lần chạy.
 
-> **Trạng thái:** bản đầu tiên, `v0.1.0`. Chưa có trên PyPI: package tên `assayer` ở đó là một dự án khác, đừng cài bằng `pip install assayer`.
+> **Trạng thái:** bản đầu tiên, `v0.1.0`. Tên package là `assayer-mcp`, chưa có trên PyPI. Package `assayer` ở đó là một dự án khác.
 
 ## Cài đặt
 
